@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KORDA — Supplier Collaboration &amp; Resolution Software</title>
+
+  <!-- Google Fonts: Space Grotesk (400, 500, 600, 700), Inter (400, 500), IBM Plex Mono (400, 500) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="phreconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Tailwind Configuration Mapping to Semantic CSS Custom Properties -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'bg-base': 'var(--bg-base)',
+            'bg-surface': 'var(--bg-surface)',
+            'bg-recessed': 'var(--bg-recessed)',
+            'bg-contrast': 'var(--bg-contrast)',
+            'bg-contrast-panel': 'var(--bg-contrast-panel)',
+            'bg-contrast-recessed': 'var(--bg-contrast-recessed)',
+            'text-primary': 'var(--text-primary)',
+            'text-secondary': 'var(--text-secondary)',
+            'text-muted': 'var(--text-muted)',
+            'text-contrast-primary': 'var(--text-contrast-primary)',
+            'text-contrast-secondary': 'var(--text-contrast-secondary)',
+            'text-contrast-muted': 'var(--text-contrast-muted)',
+            'border-hairline': 'var(--border-hairline)',
+            'border-contrast': 'var(--border-contrast)',
+            'btn-primary-bg': 'var(--btn-primary-bg)',
+            'btn-primary-text': 'var(--btn-primary-text)',
+            'btn-primary-hover': 'var(--btn-primary-hover)',
+            copper: '#B87552',
+          },
+          fontFamily: {
+            display: ['"Space Grotesk"', 'sans-serif'],
+            sans: ['"Inter"', 'sans-serif'],
+            mono: ['"IBM Plex Mono"', 'monospace'],
+          },
+          maxWidth: {
+            'grid-1440': '1440px',
+          },
+          borderRadius: {
+            none: '0px',
+            subtle: '2px',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* =========================================================================
+       THEME TOKENS — DARK (DEFAULT) & LIGHT (LIMESTONE)
+       ========================================================================= */
+    :root[data-theme='dark'] {
+      --bg-base: #181C1C;
+      --bg-surface: #222727;
+      --bg-recessed: #1B2020;
+      --bg-contrast: #121515;
+      --bg-contrast-panel: #181C1C;
+      --bg-contrast-recessed: #1F2424;
+
+      --text-primary: #F0EEE7;
+      --text-secondary: #B9B8B0;
+      --text-muted: #7E8785;
+
+      --text-contrast-primary: #F0EEE7;
+      --text-contrast-secondary: #B9B8B0;
+      --text-contrast-muted: #7E8785;
+
+      --border-hairline: #343B3A;
+      --border-contrast: #2B3130;
+
+      --btn-primary-bg: #F0EEE7;
+      --btn-primary-text: #181C1C;
+      --btn-primary-hover: #FFFFFF;
+
+      --accent-copper: #B87552;
+      --accent-copper-tint: rgba(184, 117, 82, 0.10);
+      --app-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.65);
+    }
+
+    :root[data-theme='light'] {
+      --bg-base: #F0EEE7;
+      --bg-surface: #F7F6F2;
+      --bg-recessed: #D9DEDA;
+      --bg-contrast: #252B2B;
+      --bg-contrast-panel: #2C3333;
+      --bg-contrast-recessed: #202626;
+
+      --text-primary: #252B2B;
+      --text-secondary: #555E5C;
+      --text-muted: #727A78;
+
+      --text-contrast-primary: #F0EEE7;
+      --text-contrast-secondary: #B9B8B0;
+      --text-contrast-muted: #8E9593;
+
+      --border-hairline: #B9B8B0;
+      --border-contrast: #3E4746;
+
+      --btn-primary-bg: #252B2B;
+      --btn-primary-text: #F0EEE7;
+      --btn-primary-hover: #181C1C;
+
+      --accent-copper: #B87552;
+      --accent-copper-tint: rgba(184, 117, 82, 0.08);
+      --app-shadow: 0 18px 44px -20px rgba(37, 43, 43, 0.14);
+    }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .app-frame-shadow {
+      box-shadow: var(--app-shadow);
+    }
+
+    .copper-tint {
+      background-color: var(--accent-copper-tint);
+    }
+
+    /* Precision 1px scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-base);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-hairline);
+    }
+  </style>
+</head>
+<body class="bg-bg-base text-text-primary selection:bg-copper/25 selection:text-text-primary">
+
+  <!-- =====================================================================
+       1. MINIMAL STICKY HEADER
+       ===================================================================== -->
+  <header class="sticky top-0 z-40 w-full bg-bg-base/95 backdrop-blur-sm border-b border-border-hairline">
+    <div class="max-w-grid-1440 mx-auto px-6 lg:px-12 h-20 flex items-center justify-between gap-4">
+      <!-- Left: KORDA Architectural Wordmark -->
+      <a href="#" class="flex items-center gap-3 group focus:outline-none">
+        <span class="w-4 h-4 border border-text-primary flex items-center justify-center">
+          <span class="w-1.5 h-1.5 bg-text-primary group-hover:bg-copper transition-colors"></span>
+        </span>
+        <span class="font-display text-lg font-medium tracking-[0.2em] text-text-primary uppercase">
+          KORDA
+        </span>
+      </a>
+
+      <!-- Center: Minimal Navigation -->
+      <nav class="hidden md:flex items-center gap-10" aria-label="Primary Navigation">
+        <a href="#product" class="text-sm text-text-secondary hover:text-text-primary transition-colors">Product</a>
+        <a href="#how-it-works" class="text-sm text-text-secondary hover:text-text-primary transition-colors">How it works</a>
+        <a href="#collaboration" class="text-sm text-text-secondary hover:text-text-primary transition-colors">About</a>
+      </nav>
+
+      <!-- Right: Subtle Theme Toggle, Log in, Primary CTA -->
+      <div class="flex items-center gap-5 sm:gap-6">
+        <!-- Minimal IBM Plex Mono Theme Switch -->
+        <button
+          type="button"
+          id="theme-toggle-btn"
+          onclick="toggleTheme()"
+          aria-label="Toggle color theme"
+          class="font-mono text-[11px] uppercase tracking-[0.12em] text-text-muted hover:text-text-primary border border-border-hairline px-2.5 py-1.5 rounded-subtle transition-colors cursor-pointer"
+        >
+          <span id="theme-label-dark" class="text-text-primary font-medium">Dark</span>
+          <span class="mx-1 text-border-hairline">/</span>
+          <span id="theme-label-light" class="text-text-muted">Light</span>
+        </button>
+
+        <button
+          type="button"
+          onclick="openModal('login')"
+          class="hidden sm:inline-block text-sm text-text-secondary hover:text-text-primary transition-colors cursor-pointer"
+        >
+          Log in
+        </button>
+
+        <button
+          type="button"
+          onclick="openModal('try')"
+          class="bg-btn-primary-bg text-btn-primary-text hover:bg-btn-primary-hover text-sm font-medium px-5 py-2.5 rounded-subtle border border-btn-primary-bg transition-colors cursor-pointer"
+        >
+          Try Korda
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- =====================================================================
+         2. ULTRA-CLEAN TYPOGRAPHIC HERO SECTION (ZERO IMAGES)
+         ===================================================================== -->
+    <section class="max-w-grid-1440 mx-auto px-6 lg:px-12 pt-24 pb-24 lg:pt-36 lg:pb-36">
+      <div class="max-w-4xl">
+        <!-- Small uppercase IBM Plex Mono label with 6px copper square indicator -->
+        <div class="flex items-center gap-3 mb-9">
+          <span class="w-1.5 h-1.5 bg-copper inline-block shrink-0" aria-hidden="true"></span>
+          <span class="font-mono text-xs tracking-[0.15em] uppercase text-text-secondary">
+            Supplier Collaboration &amp; Resolution Software
+          </span>
+        </div>
+
+        <!-- Bold Commanding Editorial H1 (Space Grotesk 700, 68px desktop, 1.05 leading, -0.035em tracking) -->
+      <h1 class="font-display font-bold text-4xl sm:text-6xl lg:text-[4.5rem]
+leading-[1.02] tracking-[-0.045em] text-text-primary mb-8">
+  Supplier problems happen.<br class="hidden sm:inline" />
+  <span class="text-copper">Korda gets them resolved.</span>
+</h1>
+
+        <!-- Clean Supporting Copy -->
+        <p class="text-lg sm:text-xl leading-relaxed text-text-secondary max-w-[560px] mb-12 font-normal">
+          Keep supplier orders, documents and conversations in one place, so problems are easier to sort out.
+        </p>
+
+        <!-- Sharp Rectangular Action Buttons -->
+        <div class="flex flex-wrap items-center gap-4">
+          <button
+            type="button"
+            onclick="openModal('try')"
+            class="bg-btn-primary-bg text-btn-primary-text hover:bg-btn-primary-hover text-sm font-medium px-7 py-3.5 rounded-subtle border border-btn-primary-bg transition-colors cursor-pointer"
+          >
+            Try Korda
+          </button>
+          <a
+            href="#how-it-works"
+            class="bg-transparent text-text-primary text-sm font-medium px-7 py-3.5 rounded-subtle border border-border-hairline hover:border-text-primary transition-colors"
+          >
+            See how it works
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         3. VALUE PROPOSITION STRIP (3-Column Architectural Strip)
+         ===================================================================== -->
+    <section class="w-full border-t border-b border-border-hairline bg-bg-base">
+      <div class="max-w-grid-1440 mx-auto px-6 lg:px-12">
+        <div class="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-border-hairline">
+          <!-- Item 1 -->
+          <div class="py-9 md:py-11 md:pr-10 flex items-start gap-4">
+            <span class="w-2 h-2 bg-copper mt-2 shrink-0" aria-hidden="true"></span>
+            <div>
+              <h2 class="font-display font-medium text-lg text-text-primary tracking-[-0.01em]">
+                One shared workspace
+              </h2>
+              <p class="mt-1.5 text-sm text-text-secondary leading-relaxed">
+                Keep orders, files, and team updates structured in one place.
+              </p>
+            </div>
+          </div>
+
+          <!-- Item 2 -->
+          <div class="py-9 md:py-11 md:px-10 flex items-start gap-4">
+            <span class="w-2 h-2 bg-copper mt-2 shrink-0" aria-hidden="true"></span>
+            <div>
+              <h2 class="font-display font-medium text-lg text-text-primary tracking-[-0.01em]">
+                Private supplier access
+              </h2>
+              <p class="mt-1.5 text-sm text-text-secondary leading-relaxed">
+                Share the specific issue without exposing internal notes.
+              </p>
+            </div>
+          </div>
+
+          <!-- Item 3 -->
+          <div class="py-9 md:py-11 md:pl-10 flex items-start gap-4">
+            <span class="w-2 h-2 bg-copper mt-2 shrink-0" aria-hidden="true"></span>
+            <div>
+              <h2 class="font-display font-medium text-lg text-text-primary tracking-[-0.01em]">
+                Every resolution on record
+              </h2>
+              <p class="mt-1.5 text-sm text-text-secondary leading-relaxed">
+                Document what was agreed and verify proof before closing.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         4. PRODUCT SHOWCASE — INTERACTIVE "RESOLUTION ROOM" (ZERO IMAGES)
+         ===================================================================== -->
+    <section id="product" class="max-w-grid-1440 mx-auto px-6 lg:px-12 py-24 lg:py-32">
+      <!-- Section Header -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-14 items-end">
+        <div class="lg:col-span-7">
+          <div class="flex items-center gap-3 mb-4">
+            <span class="w-1.5 h-1.5 bg-copper inline-block"></span>
+            <span class="font-mono text-xs tracking-[0.14em] uppercase text-text-secondary">
+              01 / The Workspace
+            </span>
+          </div>
+          <h2 class="font-display font-medium text-3xl sm:text-4xl lg:text-[2.65rem] leading-[1.1] tracking-[-0.025em] text-text-primary">
+            A dedicated room for every supplier issue.
+          </h2>
+        </div>
+        <div class="lg:col-span-5">
+          <p class="text-base text-text-secondary leading-relaxed">
+            Organise purchase orders, invoices, evidence, and supplier responses in one structured record from first flag to verified closure.
+          </p>
+        </div>
+      </div>
+
+      <!-- Desktop SaaS Application Frame -->
+      <div class="border border-border-hairline bg-bg-surface app-frame-shadow rounded-subtle overflow-hidden">
+        <!-- Application Topbar -->
+        <div class="h-11 bg-bg-recessed border-b border-border-hairline px-4 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 border border-text-muted/60 bg-bg-base"></span>
+            <span class="w-2.5 h-2.5 border border-text-muted/60 bg-bg-base"></span>
+            <span class="w-2.5 h-2.5 border border-text-muted/60 bg-bg-base"></span>
+            <span class="ml-3 font-mono text-[11px] text-text-secondary tracking-wider uppercase">
+              Resolution Room — PO-2048
+            </span>
+          </div>
+          <div class="hidden sm:flex items-center gap-4 font-mono text-[11px] text-text-muted">
+            <span>OPERATIONS WORKSPACE</span>
+            <span class="text-border-hairline">|</span>
+            <span class="flex items-center gap-1.5 text-text-primary">
+              <span class="w-1.5 h-1.5 bg-copper"></span>
+              LIVE RECORD
+            </span>
+          </div>
+        </div>
+
+        <!-- Application Body -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 min-h-[700px]">
+          <!-- Left Sidebar (Interactive Tabs) -->
+          <aside class="lg:col-span-2 bg-bg-recessed border-b lg:border-b-0 lg:border-r border-border-hairline flex flex-col justify-between">
+            <div>
+              <div class="px-5 py-4 border-b border-border-hairline flex items-center justify-between">
+                <span class="font-display text-xs font-medium tracking-[0.2em] text-text-primary uppercase">
+                  KORDA
+                </span>
+                <span class="font-mono text-[10px] text-text-muted">ROOM</span>
+              </div>
+
+              <nav class="py-3 flex lg:flex-col overflow-x-auto lg:overflow-visible" aria-label="Application Navigation">
+                <button
+                  type="button"
+                  data-nav="overview"
+                  onclick="switchAppTab('overview')"
+                  class="app-nav-btn w-full text-left px-5 py-2.5 text-sm text-text-secondary hover:text-text-primary border-l-2 border-transparent transition-colors flex items-center justify-between whitespace-nowrap cursor-pointer"
+                >
+                  <span>Overview</span>
+                </button>
+                <button
+                  type="button"
+                  data-nav="issues"
+                  onclick="switchAppTab('issues')"
+                  class="app-nav-btn w-full text-left px-5 py-2.5 text-sm font-medium text-text-primary bg-bg-surface border-l-2 border-copper transition-colors flex items-center justify-between whitespace-nowrap cursor-pointer"
+                >
+                  <span>Issues</span>
+                  <span class="font-mono text-[10px] text-copper">01</span>
+                </button>
+                <button
+                  type="button"
+                  data-nav="orders"
+                  onclick="switchAppTab('orders')"
+                  class="app-nav-btn w-full text-left px-5 py-2.5 text-sm text-text-secondary hover:text-text-primary border-l-2 border-transparent transition-colors flex items-center justify-between whitespace-nowrap cursor-pointer"
+                >
+                  <span>Orders</span>
+                </button>
+                <button
+                  type="button"
+                  data-nav="documents"
+                  onclick="switchAppTab('documents')"
+                  class="app-nav-btn w-full text-left px-5 py-2.5 text-sm text-text-secondary hover:text-text-primary border-l-2 border-transparent transition-colors flex items-center justify-between whitespace-nowrap cursor-pointer"
+                >
+                  <span>Documents</span>
+                  <span class="font-mono text-[10px] text-text-muted">03</span>
+                </button>
+              </nav>
+            </div>
+
+            <div class="hidden lg:block p-5 border-t border-border-hairline">
+              <div class="font-mono text-[10px] uppercase tracking-wider text-text-muted mb-1">
+                Active Order
+              </div>
+              <div class="text-xs font-medium text-text-primary">PO-2048</div>
+              <div class="text-[11px] text-text-secondary mt-0.5">Northstar Components</div>
+            </div>
+          </aside>
+
+          <!-- Main Application Canvas -->
+          <div class="lg:col-span-10 bg-bg-surface flex flex-col">
+            <!-- Contextual Banner for Secondary Tabs -->
+            <div id="tab-notice" class="hidden bg-bg-recessed border-b border-border-hairline px-6 py-2.5 flex items-center justify-between text-xs">
+              <span id="tab-notice-text" class="font-mono text-text-secondary"></span>
+              <button
+                type="button"
+                onclick="switchAppTab('issues')"
+                class="font-mono text-text-primary underline underline-offset-4 hover:text-copper cursor-pointer"
+              >
+                Return to active issue
+              </button>
+            </div>
+
+            <!-- Main Workspace Header -->
+            <div class="px-6 lg:px-8 py-6 border-b border-border-hairline bg-bg-surface">
+              <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+                <div>
+                  <div class="font-mono text-[11px] uppercase tracking-[0.12em] text-text-muted mb-1.5">
+                    Resolution Room / Issue #ISS-2048
+                  </div>
+                  <h3 class="font-display font-medium text-2xl sm:text-[1.75rem] tracking-[-0.02em] text-text-primary">
+                    Quantity mismatch
+                  </h3>
+                </div>
+
+                <!-- Structured Metadata Bar -->
+                <div class="flex flex-wrap items-center gap-x-5 gap-y-2 border border-border-hairline bg-bg-recessed/70 px-4 py-2.5 font-mono text-xs">
+                  <div>
+                    <span class="text-text-muted">ORDER:</span>
+                    <span class="text-text-primary font-medium ml-1">PO-2048</span>
+                  </div>
+                  <span class="text-border-hairline hidden sm:inline">|</span>
+                  <div>
+                    <span class="text-text-muted">SUPPLIER:</span>
+                    <span class="text-text-primary font-medium ml-1">Northstar Components</span>
+                  </div>
+                  <span class="text-border-hairline hidden sm:inline">|</span>
+                  <div class="flex items-center gap-2 border border-border-hairline px-2 py-0.5 bg-bg-surface">
+                    <span class="w-1.5 h-1.5 bg-copper inline-block"></span>
+                    <span id="issue-status-text" class="text-text-primary font-medium">In progress</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Interactive 4-Step Progress Bar -->
+              <div class="mt-6 pt-5 border-t border-border-hairline">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" role="tablist" aria-label="Resolution Stages">
+                  <button
+                    type="button"
+                    onclick="selectStage(1)"
+                    data-stage="1"
+                    class="stage-btn text-left p-3 border border-border-hairline bg-bg-recessed/60 hover:border-text-secondary transition-colors cursor-pointer"
+                  >
+                    <div class="flex items-center justify-between mb-1">
+                      <span class="stage-meta font-mono text-[10px] text-text-muted uppercase">01 / Complete</span>
+                      <span class="stage-dot w-1.5 h-1.5 bg-text-secondary"></span>
+                    </div>
+                    <div class="text-sm font-medium text-text-primary">Identify</div>
+                  </button>
+
+                  <button
+                    type="button"
+                    onclick="selectStage(2)"
+                    data-stage="2"
+                    class="stage-btn text-left p-3 border border-border-hairline bg-bg-recessed/60 hover:border-text-secondary transition-colors cursor-pointer"
+                  >
+                    <div class="flex items-center justify-between mb-1">
+                      <span class="stage-meta font-mono text-[10px] text-text-muted uppercase">02 / Complete</span>
+                      <span class="stage-dot w-1.5 h-1.5 bg-text-secondary"></span>
+                    </div>
+                    <div class="text-sm font-medium text-text-primary">Evidence</div>
+                  </button>
+
+                  <button
+                    type="button"
+                    onclick="selectStage(3)"
+                    data-stage="3"
+                    class="stage-btn text-left p-3 border border-copper copper-tint transition-colors cursor-pointer"
+                  >
+                    <div class="flex items-center justify-between mb-1">
+                      <span class="stage-meta font-mono text-[10px] text-copper uppercase font-medium">03 / Active</span>
+                      <span class="stage-dot w-2 h-2 bg-copper"></span>
+                    </div>
+                    <div class="text-sm font-medium text-text-primary">Agree</div>
+                  </button>
+
+                  <button
+                    type="button"
+                    onclick="selectStage(4)"
+                    data-stage="4"
+                    class="stage-btn text-left p-3 border border-border-hairline bg-bg-base/40 hover:border-text-secondary transition-colors cursor-pointer"
+                  >
+                    <div class="flex items-center justify-between mb-1">
+                      <span class="stage-meta font-mono text-[10px] text-text-muted uppercase">04 / Pending</span>
+                      <span class="stage-dot w-1.5 h-1.5 border border-text-muted"></span>
+                    </div>
+                    <div class="text-sm text-text-secondary">Resolved</div>
+                  </button>
+                </div>
+
+                <!-- Dynamic Stage Context Line -->
+                <div id="stage-detail" class="mt-3 font-mono text-[11px] text-text-secondary flex items-center gap-2">
+                  <span class="text-copper">&gt;</span>
+                  <span>Stage 03 (Agree): Remedy confirmed with Northstar Components — replacement shipment of 60 units awaiting dispatch proof.</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Main Content Grid -->
+            <div class="grid grid-cols-1 xl:grid-cols-12 flex-1 divide-y xl:divide-y-0 xl:divide-x divide-border-hairline">
+              <!-- Left/Center: Evidence Panel & Activity Timeline -->
+              <div class="xl:col-span-7 p-6 lg:p-8 flex flex-col gap-8">
+                <!-- Evidence Attachments (Strictly text/metadata rows — NO image thumbnails) -->
+                <div>
+                  <div class="flex items-center justify-between mb-3">
+                    <h4 class="font-mono text-xs uppercase tracking-[0.12em] text-text-primary font-medium">
+                      Evidence Attachments
+                    </h4>
+                    <span class="font-mono text-[11px] text-text-muted">3 FILES ON RECORD</span>
+                  </div>
+
+                  <div class="border border-border-hairline divide-y divide-border-hairline bg-bg-recessed/40">
+                    <button
+                      type="button"
+                      onclick="inspectEvidence('po')"
+                      class="w-full text-left px-4 py-3.5 flex items-center justify-between hover:bg-bg-recessed transition-colors cursor-pointer group"
+                    >
+                      <div class="flex items-center gap-3.5">
+                        <span class="font-mono text-[10px] px-1.5 py-0.5 border border-border-hairline bg-bg-base text-text-secondary">PDF</span>
+                        <div>
+                          <div class="text-sm font-medium text-text-primary group-hover:text-copper transition-colors">
+                            Purchase order.pdf
+                          </div>
+                          <div class="font-mono text-[11px] text-text-muted mt-0.5">
+                            PO-2048 &bull; 29 Nov, 09:14 &bull; 500 units ordered
+                          </div>
+                        </div>
+                      </div>
+                      <span class="font-mono text-[11px] text-text-secondary group-hover:text-text-primary">Inspect &rarr;</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onclick="inspectEvidence('invoice')"
+                      class="w-full text-left px-4 py-3.5 flex items-center justify-between hover:bg-bg-recessed transition-colors cursor-pointer group"
+                    >
+                      <div class="flex items-center gap-3.5">
+                        <span class="font-mono text-[10px] px-1.5 py-0.5 border border-border-hairline bg-bg-base text-text-secondary">PDF</span>
+                        <div>
+                          <div class="text-sm font-medium text-text-primary group-hover:text-copper transition-colors">
+                            Invoice.pdf
+                          </div>
+                          <div class="font-mono text-[11px] text-text-muted mt-0.5">
+                            INV-8814 &bull; 29 Nov, 09:16 &bull; 500 units billed
+                          </div>
+                        </div>
+                      </div>
+                      <span class="font-mono text-[11px] text-text-secondary group-hover:text-text-primary">Inspect &rarr;</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onclick="inspectEvidence('photos')"
+                      class="w-full text-left px-4 py-3.5 flex items-center justify-between hover:bg-bg-recessed transition-colors cursor-pointer group"
+                    >
+                      <div class="flex items-center gap-3.5">
+                        <span class="font-mono text-[10px] px-1.5 py-0.5 border border-border-hairline bg-bg-base text-text-secondary">SET</span>
+                        <div>
+                          <div class="text-sm font-medium text-text-primary group-hover:text-copper transition-colors">
+                            Delivery photos
+                          </div>
+                          <div class="font-mono text-[11px] text-text-muted mt-0.5">
+                            3 files &bull; 29 Nov, 11:05 &bull; 440 units received
+                          </div>
+                        </div>
+                      </div>
+                      <span class="font-mono text-[11px] text-text-secondary group-hover:text-text-primary">Inspect &rarr;</span>
+                    </button>
+                  </div>
+
+                  <!-- Inline Structured Inspection Table (Opens on click) -->
+                  <div id="evidence-inspector" class="hidden mt-3 border border-copper bg-bg-base p-4">
+                    <div class="flex items-center justify-between pb-3 mb-3 border-b border-border-hairline">
+                      <div class="flex items-center gap-2">
+                        <span class="w-1.5 h-1.5 bg-copper"></span>
+                        <span id="inspector-title" class="font-mono text-xs font-medium text-text-primary uppercase"></span>
+                      </div>
+                      <button
+                        type="button"
+                        onclick="closeInspector()"
+                        class="font-mono text-[11px] text-text-secondary hover:text-text-primary cursor-pointer"
+                      >
+                        [CLOSE]
+                      </button>
+                    </div>
+                    <div class="overflow-x-auto">
+                      <table class="w-full text-left border-collapse font-mono text-xs">
+                        <thead>
+                          <tr class="border-b border-border-hairline text-text-muted">
+                            <th class="py-2 pr-4 font-normal">FIELD</th>
+                            <th class="py-2 pr-4 font-normal">RECORDED</th>
+                            <th class="py-2 font-normal text-right">VARIANCE</th>
+                          </tr>
+                        </thead>
+                        <tbody id="inspector-rows" class="divide-y divide-border-hairline text-text-primary"></tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Chronological Activity Timeline -->
+                <div>
+                  <div class="flex items-center justify-between mb-4">
+                    <h4 class="font-mono text-xs uppercase tracking-[0.12em] text-text-primary font-medium">
+                      Activity Timeline
+                    </h4>
+                    <span class="font-mono text-[11px] text-text-muted">CHRONOLOGICAL LOG</span>
+                  </div>
+
+                  <div class="relative pl-5 border-l border-border-hairline space-y-5">
+                    <div class="relative">
+                      <span class="absolute -left-[23px] top-1.5 w-2 h-2 bg-copper border border-bg-surface"></span>
+                      <div class="font-mono text-[11px] text-text-muted">TODAY, 10:18 &bull; PROCUREMENT TEAM</div>
+                      <p class="text-sm text-text-primary mt-1">
+                        Requested dispatch confirmation and updated packing list as proof before closing the issue.
+                      </p>
+                    </div>
+
+                    <div class="relative">
+                      <span class="absolute -left-[23px] top-1.5 w-2 h-2 bg-copper border border-bg-surface"></span>
+                      <div class="font-mono text-[11px] text-text-muted">TODAY, 09:42 &bull; NORTHSTAR COMPONENTS</div>
+                      <p class="text-sm text-text-primary mt-1">
+                        Confirmed 60-unit shortfall and agreed to send a replacement shipment at no additional charge.
+                      </p>
+                    </div>
+
+                    <div class="relative">
+                      <span class="absolute -left-[23px] top-1.5 w-2 h-2 bg-text-secondary border border-bg-surface"></span>
+                      <div class="font-mono text-[11px] text-text-muted">29 NOV, 14:20 &bull; PROCUREMENT TEAM</div>
+                      <p class="text-sm text-text-secondary mt-1">
+                        Invited Northstar Components to the Resolution Room via private supplier access.
+                      </p>
+                    </div>
+
+                    <div class="relative">
+                      <span class="absolute -left-[23px] top-1.5 w-2 h-2 bg-text-muted border border-bg-surface"></span>
+                      <div class="font-mono text-[11px] text-text-muted">29 NOV, 11:05 &bull; WAREHOUSE RECEIVING</div>
+                      <p class="text-sm text-text-secondary mt-1">
+                        Logged receiving count: 440 units received against 500 units ordered and billed (-60 unit variance).
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right Panel: Supplier-Facing Panel (Controlled Scope) -->
+              <div class="xl:col-span-5 bg-bg-recessed/50 p-6 lg:p-8 flex flex-col justify-between">
+                <div>
+                  <div class="pb-4 mb-6 border-b border-border-hairline">
+                    <div class="font-mono text-[11px] uppercase tracking-[0.12em] text-text-primary font-medium">
+                      Shared with Northstar Components
+                    </div>
+                    <div class="mt-2 inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 border border-border-hairline bg-bg-base text-text-muted">
+                      <span class="w-1.5 h-1.5 bg-text-muted"></span>
+                      Private internal notes hidden
+                    </div>
+                  </div>
+
+                  <!-- Agreed Outcome -->
+                  <div class="mb-6">
+                    <div class="font-mono text-[10px] uppercase tracking-[0.12em] text-text-muted mb-2">
+                      Agreed Outcome
+                    </div>
+                    <div class="border border-border-hairline bg-bg-surface p-4">
+                      <div class="text-sm font-medium text-text-primary">
+                        Replacement shipment for 60 units (or credit note)
+                      </div>
+                      <div class="font-mono text-[11px] text-copper mt-2">
+                        STATUS: <span id="outcome-status-text">Agreed — awaiting proof</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Requested Proof -->
+                  <div class="mb-6">
+                    <div class="flex items-center justify-between mb-2">
+                      <span class="font-mono text-[10px] uppercase tracking-[0.12em] text-text-muted">
+                        Requested Proof
+                      </span>
+                      <span
+                        id="proof-status-badge"
+                        class="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 border border-copper text-copper copper-tint"
+                      >
+                        Awaiting Upload
+                      </span>
+                    </div>
+                    <div class="border border-border-hairline bg-bg-surface divide-y divide-border-hairline">
+                      <div class="p-3.5 flex items-start gap-3">
+                        <span id="proof-check-1" class="w-3.5 h-3.5 mt-0.5 border border-text-muted flex items-center justify-center font-mono text-[10px]"></span>
+                        <div>
+                          <div class="text-xs font-medium text-text-primary">Dispatch confirmation &amp; packing list</div>
+                          <div id="proof-file-1" class="font-mono text-[10px] text-text-muted mt-0.5">Pending supplier upload</div>
+                        </div>
+                      </div>
+                      <div class="p-3.5 flex items-start gap-3">
+                        <span id="proof-check-2" class="w-3.5 h-3.5 mt-0.5 border border-text-muted flex items-center justify-center font-mono text-[10px]"></span>
+                        <div>
+                          <div class="text-xs font-medium text-text-primary">Carrier tracking reference for 60 units</div>
+                          <div id="proof-file-2" class="font-mono text-[10px] text-text-muted mt-0.5">Pending supplier upload</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Interactive Toggle for Supplier Proof State -->
+                <div class="pt-5 border-t border-border-hairline">
+                  <button
+                    type="button"
+                    id="toggle-proof-btn"
+                    onclick="toggleProofStatus()"
+                    class="w-full py-2.5 px-4 border border-border-hairline bg-bg-surface hover:border-copper text-text-primary font-mono text-xs uppercase tracking-wider transition-colors cursor-pointer"
+                  >
+                    Preview supplier proof upload
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         5. HOW IT WORKS (4-Column Horizontal Editorial Grid)
+         ===================================================================== -->
+    <section id="how-it-works" class="w-full border-t border-border-hairline bg-bg-base">
+      <div class="max-w-grid-1440 mx-auto px-6 lg:px-12 py-24 lg:py-32">
+        <div class="mb-16">
+          <div class="flex items-center gap-3 mb-4">
+            <span class="w-1.5 h-1.5 bg-copper inline-block"></span>
+            <span class="font-mono text-xs tracking-[0.14em] uppercase text-text-secondary">
+              02 / Workflow
+            </span>
+          </div>
+          <h2 class="font-display font-medium text-3xl sm:text-4xl lg:text-[2.65rem] leading-[1.1] tracking-[-0.025em] text-text-primary">
+            Four steps. One clear record.
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-y-12 lg:gap-y-0">
+          <!-- Stage 01 -->
+          <div class="lg:pr-8">
+            <div class="flex items-center gap-3 mb-6">
+              <span class="font-mono text-xs font-medium text-copper">01</span>
+              <span class="w-1.5 h-1.5 bg-copper shrink-0"></span>
+              <div class="h-px bg-border-hairline flex-1"></div>
+            </div>
+            <h3 class="font-display font-medium text-xl text-text-primary tracking-[-0.01em] mb-3">
+              Identify the issue
+            </h3>
+            <p class="text-sm leading-relaxed text-text-secondary">
+              Log the discrepancy against the purchase order so everyone works from the same reference.
+            </p>
+          </div>
+
+          <!-- Stage 02 -->
+          <div class="lg:px-6">
+            <div class="flex items-center gap-3 mb-6">
+              <span class="font-mono text-xs font-medium text-copper">02</span>
+              <span class="w-1.5 h-1.5 bg-copper shrink-0"></span>
+              <div class="h-px bg-border-hairline flex-1"></div>
+            </div>
+            <h3 class="font-display font-medium text-xl text-text-primary tracking-[-0.01em] mb-3">
+              Bring the evidence together
+            </h3>
+            <p class="text-sm leading-relaxed text-text-secondary">
+              Attach purchase orders, invoices, and delivery records in one place instead of chasing emails.
+            </p>
+          </div>
+
+          <!-- Stage 03 -->
+          <div class="lg:px-6">
+            <div class="flex items-center gap-3 mb-6">
+              <span class="font-mono text-xs font-medium text-copper">03</span>
+              <span class="w-1.5 h-1.5 bg-copper shrink-0"></span>
+              <div class="h-px bg-border-hairline flex-1"></div>
+            </div>
+            <h3 class="font-display font-medium text-xl text-text-primary tracking-[-0.01em] mb-3">
+              Align with your supplier
+            </h3>
+            <p class="text-sm leading-relaxed text-text-secondary">
+              Share only the relevant details with your supplier so they can review and confirm the remedy.
+            </p>
+          </div>
+
+          <!-- Stage 04 -->
+          <div class="lg:pl-8">
+            <div class="flex items-center gap-3 mb-6">
+              <span class="font-mono text-xs font-medium text-copper">04</span>
+              <span class="w-1.5 h-1.5 bg-copper shrink-0"></span>
+              <div class="h-px bg-border-hairline flex-1"></div>
+            </div>
+            <h3 class="font-display font-medium text-xl text-text-primary tracking-[-0.01em] mb-3">
+              Track the resolution
+            </h3>
+            <p class="text-sm leading-relaxed text-text-secondary">
+              Verify requested proof and close the issue with a complete, timestamped record.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         6. PRODUCT / SUPPLIER COLLABORATION SECTION (HIGH-CONTRAST SECTION)
+         ===================================================================== -->
+    <section id="collaboration" class="w-full bg-bg-contrast text-text-contrast-primary border-t border-b border-border-contrast py-24 lg:py-32">
+      <div class="max-w-grid-1440 mx-auto px-6 lg:px-12">
+        <!-- Header & Interactive Filter Bar -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-14 items-end">
+          <div class="lg:col-span-7">
+            <div class="flex items-center gap-3 mb-5">
+              <span class="w-1.5 h-1.5 bg-copper inline-block"></span>
+              <span class="font-mono text-xs tracking-[0.14em] uppercase text-text-contrast-secondary">
+                03 / Controlled Access
+              </span>
+            </div>
+            <h2 class="font-display font-medium text-3xl sm:text-4xl lg:text-[2.75rem] leading-[1.08] tracking-[-0.025em] text-text-contrast-primary">
+              Your team stays in control. Suppliers get a clear next step.
+            </h2>
+          </div>
+
+          <div class="lg:col-span-5 flex flex-col items-start lg:items-end justify-between gap-6">
+            <p class="text-base leading-relaxed text-text-contrast-secondary">
+              Manage internal notes, ownership, and full order history privately while sharing only the relevant issue details and required actions with suppliers.
+            </p>
+
+            <!-- Clean Filter Bar -->
+            <div class="inline-flex border border-border-contrast bg-bg-contrast-recessed p-1 font-mono text-[11px] uppercase tracking-wider">
+              <button
+                type="button"
+                onclick="setBoundaryFilter('all')"
+                data-filter="all"
+                class="boundary-btn px-3 py-1.5 bg-bg-contrast-panel text-text-contrast-primary transition-colors cursor-pointer"
+              >
+                Compare Both
+              </button>
+              <button
+                type="button"
+                onclick="setBoundaryFilter('internal')"
+                data-filter="internal"
+                class="boundary-btn px-3 py-1.5 text-text-contrast-muted hover:text-text-contrast-primary transition-colors cursor-pointer"
+              >
+                Internal Only
+              </button>
+              <button
+                type="button"
+                onclick="setBoundaryFilter('supplier')"
+                data-filter="supplier"
+                class="boundary-btn px-3 py-1.5 text-text-contrast-muted hover:text-text-contrast-primary transition-colors cursor-pointer"
+              >
+                Supplier View
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Split UI Preview -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <!-- Left: Internal Workspace -->
+          <div id="panel-internal" class="lg:col-span-6 border border-border-contrast bg-bg-contrast-panel p-6 lg:p-8 flex flex-col justify-between transition-opacity duration-200">
+            <div>
+              <div class="flex items-center justify-between pb-4 mb-6 border-b border-border-contrast">
+                <span class="font-display text-lg font-medium text-text-contrast-primary">
+                  Internal Workspace
+                </span>
+                <span class="font-mono text-[10px] uppercase tracking-wider px-2.5 py-1 border border-border-contrast bg-bg-contrast-recessed text-text-contrast-secondary">
+                  PRIVATE TO TEAM
+                </span>
+              </div>
+
+              <div class="space-y-4">
+                <div class="border border-border-contrast bg-bg-contrast-recessed p-4">
+                  <div class="font-mono text-[10px] uppercase tracking-wider text-text-contrast-muted mb-1.5">
+                    Private Internal Notes
+                  </div>
+                  <p class="text-xs text-text-contrast-secondary leading-relaxed">
+                    “Hold invoice INV-8814 payment approval until Northstar uploads dispatch confirmation for the missing 60 units. Warehouse confirmed 440 units received.”
+                  </p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div class="border border-border-contrast bg-bg-contrast-recessed p-4">
+                    <div class="font-mono text-[10px] uppercase tracking-wider text-text-contrast-muted mb-1">
+                      Internal Owner
+                    </div>
+                    <div class="text-xs text-text-contrast-primary">
+                      Operations &amp; Finance Review
+                    </div>
+                  </div>
+                  <div class="border border-border-contrast bg-bg-contrast-recessed p-4">
+                    <div class="font-mono text-[10px] uppercase tracking-wider text-text-contrast-muted mb-1">
+                      Full Cost &amp; Order History
+                    </div>
+                    <div class="text-xs text-text-contrast-primary">
+                      PO-2048, unit pricing, prior deliveries
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-border-contrast font-mono text-[11px] text-text-contrast-muted flex items-center justify-between">
+              <span>ACCESS: YOUR TEAM ONLY</span>
+              <span>HIDDEN FROM SUPPLIER</span>
+            </div>
+          </div>
+
+          <!-- Right: Supplier-Facing View -->
+          <div id="panel-supplier" class="lg:col-span-6 border border-border-contrast bg-bg-contrast-panel p-6 lg:p-8 flex flex-col justify-between transition-opacity duration-200">
+            <div>
+              <div class="flex items-center justify-between pb-4 mb-6 border-b border-border-contrast">
+                <span class="font-display text-lg font-medium text-text-contrast-primary">
+                  Supplier-Facing View
+                </span>
+                <span class="font-mono text-[10px] uppercase tracking-wider px-2.5 py-1 border border-copper text-copper copper-tint">
+                  CONTROLLED ACCESS
+                </span>
+              </div>
+
+              <div class="space-y-4">
+                <div class="border border-border-contrast bg-bg-contrast-recessed p-4">
+                  <div class="font-mono text-[10px] uppercase tracking-wider text-text-contrast-muted mb-1.5">
+                    Shared Issue Summary — PO-2048
+                  </div>
+                  <div class="text-xs font-medium text-text-contrast-primary">
+                    Quantity mismatch: 440 units received vs. 500 units ordered
+                  </div>
+                  <div class="text-xs text-text-contrast-secondary mt-1">
+                    Shared files: Purchase order.pdf, Invoice.pdf, Delivery photos
+                  </div>
+                </div>
+
+                <div class="border border-copper/70 copper-tint p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div>
+                    <div class="font-mono text-[10px] uppercase tracking-wider text-copper mb-1">
+                      Clear Next Action
+                    </div>
+                    <div class="text-xs text-text-contrast-primary">
+                      Upload dispatch confirmation &amp; packing list for 60-unit replacement
+                    </div>
+                  </div>
+                  <span class="font-mono text-[10px] uppercase tracking-wider px-3 py-2 bg-[#F0EEE7] text-[#181C1C] shrink-0 text-center font-medium">
+                    Upload Proof
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-border-contrast font-mono text-[11px] text-text-contrast-muted flex items-center justify-between">
+              <span>ACCESS: NORTHSTAR COMPONENTS</span>
+              <span class="text-copper">SCOPED TO PO-2048</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         7. FINAL CTA SECTION
+         ===================================================================== -->
+    <section class="w-full bg-bg-base py-28 lg:py-36">
+      <div class="max-w-grid-1440 mx-auto px-6 lg:px-12">
+        <div class="border border-border-hairline bg-bg-surface px-8 py-16 lg:px-16 lg:py-24 flex flex-col items-start lg:flex-row lg:items-center lg:justify-between gap-10">
+          <div class="max-w-2xl">
+            <div class="flex items-center gap-3 mb-4">
+              <span class="w-1.5 h-1.5 bg-copper"></span>
+              <span class="font-mono text-xs tracking-[0.14em] uppercase text-text-secondary">
+                Get Started
+              </span>
+            </div>
+            <h2 class="font-display font-medium text-3xl sm:text-4xl lg:text-[2.85rem] leading-[1.08] tracking-[-0.025em] text-text-primary">
+              Bring supplier issues into focus.
+            </h2>
+          </div>
+
+          <button
+            type="button"
+            onclick="openModal('try')"
+            class="bg-btn-primary-bg text-btn-primary-text hover:bg-btn-primary-hover text-sm font-medium px-9 py-4 rounded-subtle border border-btn-primary-bg transition-colors shrink-0 cursor-pointer"
+          >
+            Try Korda
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =====================================================================
+       MINIMAL SINGLE-ROW FOOTER
+       ===================================================================== -->
+  <footer class="w-full border-t border-border-hairline bg-bg-base">
+    <div class="max-w-grid-1440 mx-auto px-6 lg:px-12 py-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      <div class="flex items-center gap-3">
+        <span class="w-3.5 h-3.5 border border-text-primary flex items-center justify-center">
+          <span class="w-1.5 h-1.5 bg-text-primary"></span>
+        </span>
+        <span class="font-display text-sm font-medium tracking-[0.2em] text-text-primary uppercase">
+          KORDA
+        </span>
+      </div>
+
+      <nav class="flex flex-wrap items-center gap-x-7 gap-y-2 text-xs text-text-secondary" aria-label="Footer Navigation">
+        <a href="#product" class="hover:text-text-primary transition-colors">Product</a>
+        <a href="#how-it-works" class="hover:text-text-primary transition-colors">How it works</a>
+        <a href="#collaboration" class="hover:text-text-primary transition-colors">About</a>
+        <button type="button" onclick="openModal('login')" class="hover:text-text-primary transition-colors cursor-pointer">
+          Log in
+        </button>
+      </nav>
+
+      <div class="font-mono text-[11px] text-text-muted">
+        &copy; 2026 KORDA
+      </div>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       MINIMAL REQUEST-ACCESS / LOG IN MODAL
+       ===================================================================== -->
+  <div
+    id="korda-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-[2px] p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-title"
+  >
+    <div class="w-full max-w-md bg-bg-surface border border-border-hairline shadow-2xl">
+      <div class="px-6 py-4 border-b border-border-hairline flex items-center justify-between">
+        <span id="modal-eyebrow" class="font-mono text-[11px] uppercase tracking-[0.14em] text-text-secondary">
+          Workspace Access
+        </span>
+        <button
+          type="button"
+          onclick="closeModal()"
+          class="font-mono text-xs text-text-muted hover:text-text-primary cursor-pointer"
+        >
+          [ESC]
+        </button>
+      </div>
+
+      <form id="modal-form" onsubmit="handleModalSubmit(event)" class="p-6 space-y-5">
+        <div>
+          <h3 id="modal-title" class="font-display font-medium text-2xl text-text-primary tracking-[-0.02em]">
+            Try Korda
+          </h3>
+          <p id="modal-desc" class="text-sm text-text-secondary mt-1.5">
+            Enter your work email to request workspace access.
+          </p>
+        </div>
+
+        <div>
+          <label for="work-email" class="block font-mono text-[11px] uppercase tracking-wider text-text-secondary mb-2">
+            Work Email
+          </label>
+          <input
+            id="work-email"
+            type="email"
+            required
+            placeholder="name@company.com"
+            class="w-full px-3.5 py-2.5 bg-bg-recessed border border-border-hairline text-sm text-text-primary placeholder:text-text-muted focus:outline-none focus:border-copper rounded-subtle"
+          />
+        </div>
+
+        <div id="modal-feedback" class="hidden border border-copper copper-tint px-3.5 py-2.5 font-mono text-xs text-text-primary"></div>
+
+        <div class="flex items-center justify-end gap-3 pt-2">
+          <button
+            type="button"
+            onclick="closeModal()"
+            class="px-4 py-2.5 text-xs font-mono uppercase tracking-wider text-text-secondary hover:text-text-primary cursor-pointer"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            id="modal-submit-btn"
+            class="bg-btn-primary-bg text-btn-primary-text hover:bg-btn-primary-hover text-xs font-mono font-medium uppercase tracking-wider px-6 py-2.5 border border-btn-primary-bg transition-colors cursor-pointer"
+          >
+            Continue
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       INTERACTIVE UI SCRIPT
+       ===================================================================== -->
+  <script>
+    /**
+     * Toggle between Dark (default) and Limestone Light themes.
+     */
+    function toggleTheme() {
+      const root = document.documentElement;
+      const isDark = root.getAttribute('data-theme') === 'dark';
+      const nextTheme = isDark ? 'light' : 'dark';
+      root.setAttribute('data-theme', nextTheme);
+
+      const darkLabel = document.getElementById('theme-label-dark');
+      const lightLabel = document.getElementById('theme-label-light');
+
+      if (nextTheme === 'dark') {
+        darkLabel.className = 'text-text-primary font-medium';
+        lightLabel.className = 'text-text-muted';
+      } else {
+        darkLabel.className = 'text-text-muted';
+        lightLabel.className = 'text-text-primary font-medium';
+      }
+    }
+
+    /**
+     * Switch sidebar navigation tabs in the Resolution Room.
+     */
+    function switchAppTab(tabKey) {
+      const buttons = document.querySelectorAll('.app-nav-btn');
+      const notice = document.getElementById('tab-notice');
+      const noticeText = document.getElementById('tab-notice-text');
+
+      buttons.forEach((btn) => {
+        const isTarget = btn.getAttribute('data-nav') === tabKey;
+        if (isTarget) {
+          btn.classList.add('bg-bg-surface', 'border-copper', 'text-text-primary', 'font-medium');
+          btn.classList.remove('border-transparent', 'text-text-secondary');
+        } else {
+          btn.classList.remove('bg-bg-surface', 'border-copper', 'text-text-primary', 'font-medium');
+          btn.classList.add('border-transparent', 'text-text-secondary');
+        }
+      });
+
+      const messages = {
+        overview: 'VIEWING: OVERVIEW — 1 ACTIVE ISSUE AWAITING SUPPLIER PROOF (PO-2048).',
+        orders: 'VIEWING: ORDERS — PO-2048 (NORTHSTAR COMPONENTS) LINKED TO ISSUE #ISS-2048.',
+        documents: 'VIEWING: DOCUMENTS — 3 FILES ON RECORD FOR PO-2048.',
+      };
+
+      if (tabKey === 'issues') {
+        notice.classList.add('hidden');
+      } else {
+        noticeText.textContent = messages[tabKey] || '';
+        notice.classList.remove('hidden');
+      }
+    }
+
+    /**
+     * Interactive 4-Step Progress Bar in the Resolution Room.
+     */
+    const stageDescriptions = {
+      1: 'Stage 01 (Identify): Case #ISS-2048 opened for Quantity mismatch on PO-2048 — 440 units received vs. 500 units ordered.',
+      2: 'Stage 02 (Evidence): Purchase order.pdf, Invoice.pdf, and Delivery photos compiled and shared with Northstar Components.',
+      3: 'Stage 03 (Agree): Remedy confirmed with Northstar Components — replacement shipment of 60 units awaiting dispatch proof.',
+      4: 'Stage 04 (Resolved): Issue closes once dispatch confirmation and carrier tracking reference are verified.',
+    };
+
+    function selectStage(stageNum) {
+      const buttons = document.querySelectorAll('.stage-btn');
+      buttons.forEach((btn) => {
+        const num = Number(btn.getAttribute('data-stage'));
+        const meta = btn.querySelector('.stage-meta');
+        const dot = btn.querySelector('.stage-dot');
+
+        btn.classList.remove('border-copper', 'copper-tint', 'border-border-hairline', 'bg-bg-recessed/60', 'bg-bg-base/40');
+        if (num === stageNum) {
+          btn.classList.add('border-copper', 'copper-tint');
+          meta.className = 'stage-meta font-mono text-[10px] text-copper uppercase font-medium';
+          dot.className = 'stage-dot w-2 h-2 bg-copper';
+        } else if (num < stageNum) {
+          btn.classList.add('border-border-hairline', 'bg-bg-recessed/60');
+          meta.className = 'stage-meta font-mono text-[10px] text-text-muted uppercase';
+          dot.className = 'stage-dot w-1.5 h-1.5 bg-text-secondary';
+        } else {
+          btn.classList.add('border-border-hairline', 'bg-bg-base/40');
+          meta.className = 'stage-meta font-mono text-[10px] text-text-muted uppercase';
+          dot.className = 'stage-dot w-1.5 h-1.5 border border-text-muted';
+        }
+      });
+
+      const detail = document.getElementById('stage-detail');
+      if (detail && stageDescriptions[stageNum]) {
+        detail.innerHTML = `<span class="text-copper">&gt;</span><span>${stageDescriptions[stageNum]}</span>`;
+      }
+    }
+
+    /**
+     * Inline Structured Inspection Table for Evidence Attachments (Zero Images).
+     */
+    const evidenceTables = {
+      po: {
+        title: 'Purchase order.pdf — PO-2048 Inspection',
+        rows: [
+          ['SKU NC-440 (Ordered)', '500 units', '—'],
+          ['Dock Receiving Count', '440 units', '-60 units'],
+          ['Delivery Reference', 'North Dock / Bay 04', 'Flagged'],
+        ],
+      },
+      invoice: {
+        title: 'Invoice.pdf — INV-8814 Inspection',
+        rows: [
+          ['Invoiced Quantity', '500 units', '—'],
+          ['Verified Received', '440 units', '-60 units'],
+          ['Payment Status', 'Hold pending replacement', 'Active'],
+        ],
+      },
+      photos: {
+        title: 'Delivery photos — Receiving Log (3 Files)',
+        rows: [
+          ['Pallet Count (1–4)', '400 units sealed', 'Verified'],
+          ['Pallet 5 (Partial)', '40 units received', '-60 units'],
+          ['Signed Delivery Note', 'Shortfall noted at dock', 'Confirmed'],
+        ],
+      },
+    };
+
+    function inspectEvidence(key) {
+      const inspector = document.getElementById('evidence-inspector');
+      const title = document.getElementById('inspector-title');
+      const tbody = document.getElementById('inspector-rows');
+      const data = evidenceTables[key];
+      if (!data) return;
+
+      title.textContent = data.title;
+      tbody.innerHTML = data.rows
+        .map(([field, recorded, variance]) => {
+          const isNegative = variance.startsWith('-');
+          const varianceClass = isNegative ? 'text-copper font-medium' : 'text-text-secondary';
+          return `
+            <tr>
+              <td class="py-2 pr-4 text-text-secondary">${field}</td>
+              <td class="py-2 pr-4 text-text-primary">${recorded}</td>
+              <td class="py-2 text-right ${varianceClass}">${variance}</td>
+            </tr>
+          `;
+        })
+        .join('');
+
+      inspector.classList.remove('hidden');
+    }
+
+    function closeInspector() {
+      const inspector = document.getElementById('evidence-inspector');
+      if (inspector) inspector.classList.add('hidden');
+    }
+
+    /**
+     * Toggle Supplier Proof Upload Preview State.
+     */
+    let proofUploaded = false;
+
+    function toggleProofStatus() {
+      proofUploaded = !proofUploaded;
+      const badge = document.getElementById('proof-status-badge');
+      const outcomeText = document.getElementById('outcome-status-text');
+      const statusText = document.getElementById('issue-status-text');
+      const btn = document.getElementById('toggle-proof-btn');
+      const check1 = document.getElementById('proof-check-1');
+      const check2 = document.getElementById('proof-check-2');
+      const file1 = document.getElementById('proof-file-1');
+      const file2 = document.getElementById('proof-file-2');
+
+      if (proofUploaded) {
+        badge.textContent = 'Proof Uploaded';
+        badge.className = 'font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 border border-text-primary text-text-primary bg-bg-recessed';
+        outcomeText.textContent = 'Proof submitted — ready to verify';
+        statusText.textContent = 'Ready to close';
+        btn.textContent = 'Reset proof preview';
+
+        check1.textContent = '✓';
+        check1.className = 'w-3.5 h-3.5 mt-0.5 border border-copper bg-copper text-[#181C1C] flex items-center justify-center font-mono text-[10px] font-bold';
+        check2.textContent = '✓';
+        check2.className = 'w-3.5 h-3.5 mt-0.5 border border-copper bg-copper text-[#181C1C] flex items-center justify-center font-mono text-[10px] font-bold';
+
+        file1.textContent = 'Dispatch_PO2048_60units.pdf • Uploaded just now';
+        file2.textContent = 'Tracking_NS-90412.txt • Uploaded just now';
+      } else {
+        badge.textContent = 'Awaiting Upload';
+        badge.className = 'font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 border border-copper text-copper copper-tint';
+        outcomeText.textContent = 'Agreed — awaiting proof';
+        statusText.textContent = 'In progress';
+        btn.textContent = 'Preview supplier proof upload';
+
+        check1.textContent = '';
+        check1.className = 'w-3.5 h-3.5 mt-0.5 border border-text-muted flex items-center justify-center font-mono text-[10px]';
+        check2.textContent = '';
+        check2.className = 'w-3.5 h-3.5 mt-0.5 border border-text-muted flex items-center justify-center font-mono text-[10px]';
+
+        file1.textContent = 'Pending supplier upload';
+        file2.textContent = 'Pending supplier upload';
+      }
+    }
+
+    /**
+     * Interactive Filter Bar in Controlled Collaboration Section.
+     */
+    function setBoundaryFilter(mode) {
+      const buttons = document.querySelectorAll('.boundary-btn');
+      const internalPanel = document.getElementById('panel-internal');
+      const supplierPanel = document.getElementById('panel-supplier');
+
+      buttons.forEach((btn) => {
+        const isTarget = btn.getAttribute('data-filter') === mode;
+        if (isTarget) {
+          btn.classList.add('bg-bg-contrast-panel', 'text-text-contrast-primary');
+          btn.classList.remove('text-text-contrast-muted');
+        } else {
+          btn.classList.remove('bg-bg-contrast-panel', 'text-text-contrast-primary');
+          btn.classList.add('text-text-contrast-muted');
+        }
+      });
+
+      if (mode === 'internal') {
+        internalPanel.classList.remove('opacity-30');
+        supplierPanel.classList.add('opacity-30');
+      } else if (mode === 'supplier') {
+        internalPanel.classList.add('opacity-30');
+        supplierPanel.classList.remove('opacity-30');
+      } else {
+        internalPanel.classList.remove('opacity-30');
+        supplierPanel.classList.remove('opacity-30');
+      }
+    }
+
+    /**
+     * Modal Logic (Try Korda / Log in).
+     */
+    function openModal(mode) {
+      const modal = document.getElementById('korda-modal');
+      const title = document.getElementById('modal-title');
+      const desc = document.getElementById('modal-desc');
+      const eyebrow = document.getElementById('modal-eyebrow');
+      const submitBtn = document.getElementById('modal-submit-btn');
+      const feedback = document.getElementById('modal-feedback');
+
+      feedback.classList.add('hidden');
+      document.getElementById('work-email').value = '';
+
+      if (mode === 'login') {
+        eyebrow.textContent = 'Account';
+        title.textContent = 'Log in to Korda';
+        desc.textContent = 'Enter your work email to receive a sign-in link.';
+        submitBtn.textContent = 'Send link';
+      } else {
+        eyebrow.textContent = 'Workspace Access';
+        title.textContent = 'Try Korda';
+        desc.textContent = 'Enter your work email to request workspace access.';
+        submitBtn.textContent = 'Continue';
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('korda-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleModalSubmit(event) {
+      event.preventDefault();
+      const email = document.getElementById('work-email').value.trim();
+      const feedback = document.getElementById('modal-feedback');
+      if (!email) return;
+
+      feedback.textContent = `Access details have been prepared for ${email}.`;
+      feedback.classList.remove('hidden');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeModal();
+    });
+  </script>
+</body>
+</html>
