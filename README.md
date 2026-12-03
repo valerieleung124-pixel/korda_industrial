@@ -1,1 +1,0 @@
-# korda_industrial
